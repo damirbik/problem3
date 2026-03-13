@@ -1,0 +1,29 @@
+package ru.avangard.problem3.repository;
+
+import ru.avangard.problem3.entity.Booking;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+
+    List<Booking> findByUserIdOrderByTimeFromAscIdAsc(Long userId);
+
+    List<Booking> findByPlaceIdOrderByTimeFromAscIdAsc(Long placeId);
+
+    @Query("SELECT b FROM Booking b WHERE b.placeId = :placeId " +
+            "AND ((:from >= b.timeFrom AND :from < b.timeTo) OR " +
+            "(:to > b.timeFrom AND :to <= b.timeTo) OR " +
+            "(:from <= b.timeFrom AND :to >= b.timeTo))")
+    Optional<Booking> findOverlappingBooking(
+            @Param("placeId") Long placeId,
+            @Param("from") Instant from,
+            @Param("to") Instant to
+    );
+}
